@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HandleVault · Advance Wheel (10)</title>
+  <meta name="description" content="Next-level double-wheel pacing and workflow system from HandleVault—built for deeper lead times, buffer windows, and structured operational checkpoints." />
+  <meta property="og:title" content="HandleVault · Advance Wheel (10)" />
+  <meta property="og:description" content="Next-level double-wheel pacing and workflow system from HandleVault—built for deeper lead times, buffer windows, and structured operational checkpoints." />
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #eef2f6;
+      --bg-pill: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ccfbf1;
+      --accent-text: #ffffff;
+      --border-soft: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --pointer-color: #0f766e;
+      --tick-major: #0f766e;
+      --tick-minor: #94a3b8;
+      --shadow-card: 0 10px 26px -10px rgba(15, 23, 42, 0.08);
+      --shadow-wheel: 0 16px 36px -12px rgba(15, 23, 42, 0.14), inset 0 2px 8px rgba(255, 255, 255, 0.9);
+    }
+
+    [data-theme="slate_pro"] {
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #eef2f6;
+      --bg-pill: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ccfbf1;
+      --accent-text: #ffffff;
+      --border-soft: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --pointer-color: #0f766e;
+      --tick-major: #0f766e;
+      --tick-minor: #94a3b8;
+    }
+
+    [data-theme="navy_ops"] {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #e2e8f0;
+      --bg-pill: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #dbeafe;
+      --accent-text: #ffffff;
+      --border-soft: #bfdbfe;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --pointer-color: #1d4ed8;
+      --tick-major: #1d4ed8;
+      --tick-minor: #93c5fd;
+    }
+
+    [data-theme="amber_ledger"] {
+      --bg-page: #fafaf9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f5f5f4;
+      --bg-pill: #e7e5e4;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --accent-text: #ffffff;
+      --border-soft: #fde68a;
+      --text-main: #1c1917;
+      --text-muted: #57534e;
+      --pointer-color: #b45309;
+      --tick-major: #b45309;
+      --tick-minor: #fcd34d;
+    }
+
+    [data-theme="indigo_studio"] {
+      --bg-page: #f5f7ff;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #eef2ff;
+      --bg-pill: #e0e7ff;
+      --accent: #4338ca;
+      --accent-hover: #3730a3;
+      --accent-soft: #e0e7ff;
+      --accent-text: #ffffff;
+      --border-soft: #c7d2fe;
+      --text-main: #1e1b4b;
+      --text-muted: #4b5563;
+      --pointer-color: #4338ca;
+      --tick-major: #4338ca;
+      --tick-minor: #a5b4fc;
+    }
+
+    [data-theme="forest_field"] {
+      --bg-page: #f3f7f5;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #e6f0eb;
+      --bg-pill: #d1e5db;
+      --accent: #166534;
+      --accent-hover: #14532d;
+      --accent-soft: #dcfce7;
+      --accent-text: #ffffff;
+      --border-soft: #bbf7d0;
+      --text-main: #052e16;
+      --text-muted: #3f6212;
+      --pointer-color: #166534;
+      --tick-major: #166534;
+      --tick-minor: #86efac;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background-color: var(--accent-soft);
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    .theme-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+    }
+
+    .theme-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .theme-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .theme-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .theme-dot:hover {
+      transform: scale(1.12);
+    }
+
+    .theme-dot.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+    }
+
+    .mode-nav {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .mode-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mode-tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: max-content;
+      padding: 2px;
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .mode-tab:active {
+      transform: scale(0.96);
+    }
+
+    .mode-tab.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+
+    .wheel-card {
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mode-header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-heading {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sub-options {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 14px;
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .sub-opt-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sub-opt-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .category-picker {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .category-row, .items-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .category-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .buffer-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .buffer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .buffer-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .buffer-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: min(84vw, 336px);
+      height: min(84vw, 336px);
+      margin: 8px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.16));
+      transition: transform 0.12s ease;
+    }
+
+    .wheel-pointer.nudge {
+      transform: translateX(-50%) scale(1.16) rotate(-4deg);
+    }
+
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 28%, var(--bg-surface), var(--bg-surface-alt));
+      border: 3px solid var(--border-soft);
+      box-shadow: var(--shadow-wheel);
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+    }
+
+    .wheel-disc:active {
+      cursor: grabbing;
+    }
+
+    .wheel-disc.snapping {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wheel-inner-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 68%;
+      height: 68%;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, var(--bg-surface), var(--bg-pill));
+      border: 2px solid var(--border-soft);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .wheel-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 102px;
+      height: 102px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 3px solid var(--accent);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1), inset 0 2px 5px rgba(255, 255, 255, 0.9);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 4px;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.16s ease;
+    }
+
+    .wheel-hub:active {
+      transform: translate(-50%, -50%) scale(0.93);
+    }
+
+    .wheel-hub.bouncing {
+      animation: hubBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes hubBounce {
+      0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      35% { transform: translate(-50%, -50%) scale(1.13) rotate(-6deg); }
+      70% { transform: translate(-50%, -50%) scale(0.96) rotate(4deg); }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    }
+
+    .hub-emoji {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .hub-readout {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+      text-align: center;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .hub-exact-date {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+
+    .hub-hint {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .controls-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-btn {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background-color: var(--accent-soft);
+      border: 1.5px solid var(--border-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .step-btn:hover {
+      background-color: var(--bg-pill);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .anchor-input {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      max-width: 165px;
+      transition: border-color 0.2s ease, background-color 0.25s ease;
+    }
+
+    .anchor-input:focus {
+      border-color: var(--accent);
+    }
+
+    .helper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .reset-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .milestones-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .section-label {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .anchor-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .milestones-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 440px) {
+      .milestones-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .milestone-card {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: cardFadeIn 0.22s ease-out;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0.65; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .milestone-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .milestone-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .milestone-exact {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .milestone-note {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    .brief-box {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brief-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brief-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .brief-pre {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .pro-note-box {
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pro-note-box p {
+      margin: 0;
+    }
+
+
+    .kofi-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .kofi-btn:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .kofi-btn:active {
+      transform: scale(0.96);
+    }
+
+    .footer-area {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .footer-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .footer-meta strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body data-theme="navy_ops">
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">🧭</div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">Advance Wheel</h1>
+            <span class="brand-tag">HandleVault · Advance</span>
+          </div>
+          <p class="brand-sub">10 advance wheels · double-wheel pacing, buffers &amp; briefs</p>
+        </div>
+      </div>
+
+      <button type="button" id="soundToggleBtn" class="sound-btn" aria-pressed="true" aria-label="Toggle dial tick sound">
+        <span id="soundIcon">🔊</span>
+        <span id="soundText">Soft Tick</span>
+      </button>
+    </header>
+
+    <section class="surface-card theme-strip" aria-label="Surface palette themes">
+      <span class="theme-label">Surface Tone</span>
+      <div id="themeDots" class="theme-dots"></div>
+    </section>
+
+    <nav class="mode-nav" aria-label="Advance Wheels">
+      <div id="modeTabs" class="mode-tabs-list"></div>
+    </nav>
+
+    <main class="surface-card wheel-card">
+      <div class="mode-header">
+        <div class="mode-header-top">
+          <div>
+            <h2 id="modeTitle" class="mode-heading">
+              <span id="modeTitleIcon">📦</span>
+              <span id="modeTitleText">Supply &amp; Lead-Time Pacer</span>
+            </h2>
+            <p id="modeDesc" class="mode-desc">Turn the dial to your target stock-ready date</p>
+          </div>
+          <div id="subOptionsBox" class="sub-options" style="display: none;"></div>
+        </div>
+
+        <div id="categoryPickerBox" class="category-picker" style="display: none;"></div>
+
+        <div class="buffer-box">
+          <div class="buffer-top">
+            <label for="bufferSlider">Safety Buffer Shift</label>
+            <span id="bufferBadge" class="buffer-badge">0d buffer</span>
+          </div>
+          <input type="range" id="bufferSlider" class="buffer-slider" min="-7" max="14" step="1" value="0" />
+        </div>
+      </div>
+
+      <div class="wheel-wrapper">
+        <div id="wheelPointer" class="wheel-pointer" aria-hidden="true">
+          <svg width="28" height="30" viewBox="0 0 28 30" fill="none">
+            <path d="M14 28L3.5 9C2.2 6.5 4.2 3 7.3 3H20.7C23.8 3 25.8 6.5 24.5 9L14 28Z" fill="var(--pointer-color)" stroke="#ffffff" stroke-width="2.4" />
+            <circle cx="14" cy="9.5" r="2.8" fill="#ffffff" fill-opacity="0.9" />
+          </svg>
+        </div>
+
+        <!-- Outer Rotating Workflow Dial -->
+        <div id="wheelDisc" class="wheel-disc snapping" role="slider" tabindex="0" aria-label="Spin advance workflow dial">
+          <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 340 340">
+            <circle cx="170" cy="170" r="144" fill="none" stroke="var(--border-soft)" stroke-width="1.2" stroke-dasharray="4 4" />
+            <circle cx="170" cy="170" r="112" fill="none" stroke="var(--border-soft)" stroke-width="1" opacity="0.75" />
+            <g id="wheelMarks"></g>
+          </svg>
+        </div>
+
+        <!-- Inner Checkpoint Ring with Stage + Date Labels -->
+        <div id="wheelInnerRing" class="wheel-inner-ring">
+          <svg id="innerRingSvg" class="wheel-svg" viewBox="0 0 240 240">
+            <circle cx="120" cy="120" r="104" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 5" opacity="0.55" />
+            <g id="innerRingMarks"></g>
+          </svg>
+        </div>
+
+        <!-- Center Hub -->
+        <button type="button" id="wheelHubBtn" class="wheel-hub" title="Tap center hub to step +1" aria-label="Step dial forward by one increment">
+          <span id="hubEmoji" class="hub-emoji">📦</span>
+          <span id="hubReadout" class="hub-readout">Dec 22</span>
+          <span id="hubExactDate" class="hub-exact-date">2026-12-22</span>
+          <span class="hub-hint">Tap +1</span>
+        </button>
+      </div>
+
+      <div class="controls-box">
+        <div class="step-row">
+          <button type="button" id="prevStepBtn" class="step-btn">◀ <span id="prevStepLabel">-1 Day</span></button>
+          <input type="date" id="dateInput" class="anchor-input" aria-label="Anchor date" />
+          <input type="time" id="timeInput" class="anchor-input" style="display: none;" aria-label="Anchor time" />
+          <button type="button" id="nextStepBtn" class="step-btn"><span id="nextStepLabel">+1 Day</span> ▶</button>
+        </div>
+        <div class="helper-row">
+          <span>Outer stage dial + inner checkpoint dates + buffer shift</span>
+          <button type="button" id="resetAnchorBtn" class="reset-btn">Reset Anchor</button>
+        </div>
+      </div>
+    </main>
+
+    <section class="milestones-section" aria-label="Advance workflow checkpoints">
+      <div class="section-header-row">
+        <h3 class="section-label">Checkpoint Schedule</h3>
+        <span id="anchorBadge" class="anchor-pill">Anchor: Dec 22 · 2026-12-22</span>
+      </div>
+
+      <div id="milestonesGrid" class="milestones-grid"></div>
+
+      <div class="surface-card brief-box">
+        <div class="brief-header">
+          <h4 class="brief-title">Handoff &amp; Status Brief</h4>
+          <button type="button" id="copyBriefBtn" class="copy-btn">Copy Brief</button>
+        </div>
+        <pre id="briefText" class="brief-pre"></pre>
+      </div>
+
+      <div class="surface-card pro-note-box">
+        <span id="tipEmoji" style="font-size: 16px; line-height: 1.2;" aria-hidden="true">📌</span>
+        <p id="tipText">Pad critical lead times early so vendor delays and approvals do not compress execution.</p>
+      </div>
+    </section>
+
+    <footer class="footer-area">
+      <a href="https://ko-fi.com/handlevault" target="_blank" rel="noopener noreferrer" class="kofi-btn" aria-label="Support HandleVault on Ko-fi">
+        <span aria-hidden="true">☕</span>
+        <span>Support on Ko-fi</span>
+      </a>
+      <div class="footer-meta">
+        <strong>HandleVault · advance-wheel</strong> · Local-first (localStorage)
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function todayISO() {
+        const now = new Date();
+        return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      }
+
+      function parseISODate(isoStr) {
+        const parts = (isoStr || '').split('-').map(Number);
+        if (parts.length === 3 && !parts.some(Number.isNaN)) {
+          return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+        }
+        const fallback = new Date();
+        return new Date(fallback.getFullYear(), fallback.getMonth(), fallback.getDate(), 12, 0, 0, 0);
+      }
+
+      function toISODate(dateObj) {
+        return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+      }
+
+      function addDays(dateObj, days) {
+        const copy = new Date(dateObj.getTime());
+        copy.setDate(copy.getDate() + days);
+        return copy;
+      }
+
+      function addDaysISO(isoStr, days) {
+        return toISODate(addDays(parseISODate(isoStr), days));
+      }
+
+      function formatShortDate(dateObj) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${months[dateObj.getMonth()]} ${dateObj.getDate()}`;
+      }
+
+      function formatExactDate(dateObj) {
+        const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${weekdays[dateObj.getDay()]}, ${months[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
+      }
+
+      function formatSignedDays(n) {
+        if (n > 0) return `+${n}d`;
+        if (n < 0) return `${n}d`;
+        return '0d';
+      }
+
+      function timeToMinutes(hhmm) {
+        const parts = (hhmm || '09:00').split(':').map(Number);
+        const h = Number.isNaN(parts[0]) ? 9 : parts[0];
+        const m = Number.isNaN(parts[1]) ? 0 : parts[1];
+        return ((h * 60 + m) % 1440 + 1440) % 1440;
+      }
+
+      function minutesToHHMM(totalMins) {
+        const wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+        const h = Math.floor(wrapped / 60);
+        const m = wrapped % 60;
+        return `${pad2(h)}:${pad2(m)}`;
+      }
+
+      function minutesToTime12(totalMins) {
+        const wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+        const h24 = Math.floor(wrapped / 60);
+        const m = wrapped % 60;
+        const period = h24 >= 12 ? 'PM' : 'AM';
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return `${h12}:${pad2(m)} ${period}`;
+      }
+
+      const THEMES = [
+        { id: 'slate_pro', name: 'Slate Teal', fill: '#f4f6f9', stroke: '#0f766e' },
+        { id: 'navy_ops', name: 'Navy Ops', fill: '#f1f5f9', stroke: '#1d4ed8' },
+        { id: 'amber_ledger', name: 'Amber Ledger', fill: '#fafaf9', stroke: '#b45309' },
+        { id: 'indigo_studio', name: 'Indigo Studio', fill: '#f5f7ff', stroke: '#4338ca' },
+        { id: 'forest_field', name: 'Forest Field', fill: '#f3f7f5', stroke: '#166534' }
+      ];
+
+      const SUPPLY_PROFILES = [
+        {
+          id: 'standard_14',
+          label: '14d Standard',
+          weights: [14, 8, 3, 0],
+          dialLabels: ['READY', 'INBOUND', 'DISPATCH', 'PO', 'QC', 'STOCK'],
+          tip: 'Order triggers should account for supplier quote approval, transit, and receiving inspection.'
+        },
+        {
+          id: 'extended_28',
+          label: '28d Extended',
+          weights: [28, 16, 6, 0],
+          dialLabels: ['READY', 'CUSTOMS', 'TRANSIT', 'PO', 'SPEC', 'BUFFER'],
+          tip: 'Extended lead times benefit from early PO lock and mid-transit status checks.'
+        }
+      ];
+
+      const RETAINER_PROFILES = [
+        {
+          id: 'sprint_14',
+          label: '14d Sprint',
+          weights: [14, 8, 3, 0],
+          dialLabels: ['HANDOVER', 'QA', 'ALPHA', 'SOW', 'SCOPE', 'SIGN'],
+          tip: 'Clear sign-off gates reduce unpaid revision loops and keep handovers predictable.'
+        },
+        {
+          id: 'retainer_30',
+          label: '30d Retainer',
+          weights: [30, 16, 6, 0],
+          dialLabels: ['HANDOVER', 'POLISH', 'MIDGATE', 'SOW', 'KICKOFF', 'CLOSE'],
+          tip: 'Mid-cycle check-ins align priorities before final assets are locked.'
+        }
+      ];
+
+      const CASH_PROFILES = [
+        {
+          id: 'cycle_15',
+          label: '15d Cycle',
+          weights: [15, 8, 3, 0],
+          dialLabels: ['PAYOUT', 'RECON', 'AR-PUSH', 'RESERVE', 'LEDGER', 'CLOSE'],
+          tip: 'Check receivables and reserve balances before payout day so liquidity stays intact.'
+        },
+        {
+          id: 'cycle_30',
+          label: '30d Cycle',
+          weights: [30, 15, 5, 0],
+          dialLabels: ['PAYOUT', 'RECON', 'COLLECT', 'RESERVE', 'FORECAST', 'CLOSE'],
+          tip: 'Ring-fence baseline obligations early so monthly cash flow stays resilient.'
+        }
+      ];
+
+      const ROLLOUT_PROFILES = [
+        {
+          id: 'rollout_21',
+          label: '21d Rollout',
+          weights: [21, 12, 4, 0],
+          dialLabels: ['GOLIVE', 'DRYRUN', 'BUILD', 'ALIGN', 'SOP', 'LIVE'],
+          tip: 'Use safety buffer shifts to absorb testing fixes before stakeholders are notified.'
+        },
+        {
+          id: 'major_45',
+          label: '45d Major',
+          weights: [45, 24, 8, 0],
+          dialLabels: ['GOLIVE', 'STAGING', 'MIGRATE', 'ALIGN', 'AUDIT', 'VERIFY'],
+          tip: 'Larger rollouts need dedicated staging and rollback checks ahead of go-live.'
+        }
+      ];
+
+      const RENEWAL_PROFILES = [
+        {
+          id: 'standard_30',
+          label: '30d Renewal',
+          weights: [30, 14, 5, 0],
+          dialLabels: ['RENEW', 'INVOICE', 'REVIEW', 'NOTICE', 'AUDIT', 'LOCK'],
+          tip: 'Renewing early avoids service lockouts, late fees, and abrupt license resets.'
+        },
+        {
+          id: 'compliance_60',
+          label: '60d Compliance',
+          weights: [60, 30, 10, 0],
+          dialLabels: ['RENEW', 'FILING', 'QUOTE', 'PREP', 'AUDIT', 'ACTIVE'],
+          tip: 'Give permits and policies extra lead time for paperwork, approvals, and inspections.'
+        }
+      ];
+
+      const SPRINT_PROFILES = [
+        {
+          id: 'block_50',
+          label: '50m Block',
+          weights: [50, 45, 5, 0],
+          dialLabels: ['LOG', 'BREAK', 'FOCUS', 'SETUP', 'NEXT', 'WRAP'],
+          tip: 'Define one clear outcome before starting so your focus block has direction.'
+        },
+        {
+          id: 'block_90',
+          label: '90m Block',
+          weights: [90, 85, 5, 0],
+          dialLabels: ['LOG', 'BREAK', 'FOCUS', 'SETUP', 'NEXT', 'WRAP'],
+          tip: 'For 90-minute deep blocks, take a real 15-minute reset away from your screen afterward.'
+        }
+      ];
+
+      const INVOICE_PROFILES = [
+        {
+          id: 'net_15',
+          label: 'Net 15',
+          weights: [-15, -8, 0, 3],
+          dialLabels: ['OVERDUE', 'DUE', 'REMIND', 'ISSUED', 'PAID', 'CLOSE'],
+          tip: 'Consistent, polite checkpoints keep collections smooth without awkward last-minute chasing.'
+        },
+        {
+          id: 'net_30',
+          label: 'Net 30',
+          weights: [-30, -15, 0, 3],
+          dialLabels: ['OVERDUE', 'DUE', 'REMIND', 'ISSUED', 'PAID', 'CLOSE'],
+          tip: 'Mid-term reminders prevent surprise delays when Net 30 invoices reach due date.'
+        }
+      ];
+
+      const EXTRA_MODES = [
+        {
+          id: 'fifo_stock_adv',
+          tabLabel: '06 FIFO Stock',
+          emoji: '🧊',
+          title: 'FIFO Stock & Shelf-Life Pacer',
+          desc: 'Turn the dial to your Stock Receive / Batch Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Batch Today',
+          profiles: [
+            {
+              id: 'fifo_7d',
+              label: '7d Short-Shelf',
+              weights: [1, 3, 7, 10],
+              dialLabels: ['CUTOFF', 'SOON', 'AUDIT', 'FIFO', 'RECV', 'BATCH'],
+              tip: 'Front older stock immediately on arrival and audit condition before peak demand.'
+            },
+            {
+              id: 'fifo_30d',
+              label: '30d Cycle',
+              weights: [7, 14, 21, 30],
+              dialLabels: ['CLOSE', 'REORDER', 'COUNT', 'TAGGED', 'RECV', 'CYCLE'],
+              tip: 'Track burn rate mid-cycle so restock orders go out before shelf stock runs thin.'
+            }
+          ],
+          defaultSub: 'fifo_7d',
+          getDefaultAnchor: () => todayISO(),
+          getTip: (sub) => (sub === 'fifo_30d'
+            ? 'Track burn rate mid-cycle so restock orders go out before shelf stock runs thin.'
+            : 'Front older stock immediately on arrival and audit condition before peak demand.'),
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const recv = parseISODate(anchor);
+            const prof = sub === 'fifo_30d'
+              ? { weights: [7, 14, 21, 30], tags: ['COUNT', 'REORDER', 'PREP', 'CLOSE'] }
+              : { weights: [1, 3, 7, 10], tags: ['FIFO', 'AUDIT', 'SOON', 'CUTOFF'] };
+            const [w0, w1, w2, w3] = prof.weights;
+            const o0 = w0 + bufferDays;
+            const o1 = w1 + bufferDays;
+            const o2 = w2 + bufferDays;
+            const o3 = w3 + bufferDays;
+            const d0 = addDays(recv, o0);
+            const d1 = addDays(recv, o1);
+            const d2 = addDays(recv, o2);
+            const d3 = addDays(recv, o3);
+            return [
+              { shortTag: prof.tags[0], icon: '📥', title: 'FIFO & Batch Log', value: formatShortDate(d0), exact: formatExactDate(d0), note: `${formatSignedDays(o0)} · Rotate oldest stock forward` },
+              { shortTag: prof.tags[1], icon: '🔍', title: 'Mid-Shelf Check', value: formatShortDate(d1), exact: formatExactDate(d1), note: `${formatSignedDays(o1)} · Verify condition & burn rate` },
+              { shortTag: prof.tags[2], icon: '⚡', title: 'Priority / Reorder Gate', value: formatShortDate(d2), exact: formatExactDate(d2), note: `${formatSignedDays(o2)} · Prioritize usage or trigger PO` },
+              { shortTag: prof.tags[3], icon: '🛑', title: 'Cycle Close / Cutoff', value: formatShortDate(d3), exact: formatExactDate(d3), note: `Buffer ${formatSignedDays(bufferDays)} · Final disposition & log` }
+            ];
+          }
+        },
+        {
+          id: 'launch_reverse_adv',
+          tabLabel: '07 Launch Pacer',
+          emoji: '🗓️',
+          title: 'Event & Launch Reverse-Pacer',
+          desc: 'Turn the dial to your Target Launch / Event Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Launch +21d',
+          profiles: [
+            {
+              id: 'launch_21',
+              label: '21d Launch',
+              weights: [21, 12, 5, 2],
+              dialLabels: ['DRYRUN', 'QA', 'BUILD', 'SCOPE', 'READY', 'LIVE'],
+              tip: 'Locking scope and running a dry-run before launch prevents last-minute fire drills.'
+            },
+            {
+              id: 'launch_35',
+              label: '35d Campaign',
+              weights: [35, 20, 9, 3],
+              dialLabels: ['REHEARSAL', 'QA', 'ASSETS', 'BRIEF', 'PLAN', 'LAUNCH'],
+              tip: 'Give creative, QA, and stakeholders clear lead time before final rehearsal.'
+            }
+          ],
+          defaultSub: 'launch_21',
+          getDefaultAnchor: () => addDaysISO(todayISO(), 21),
+          getTip: (sub) => (sub === 'launch_35'
+            ? 'Give creative, QA, and stakeholders clear lead time before final rehearsal.'
+            : 'Locking scope and running a dry-run before launch prevents last-minute fire drills.'),
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const launch = parseISODate(anchor);
+            const prof = sub === 'launch_35'
+              ? { weights: [35, 20, 9, 3], tags: ['BRIEF', 'ASSETS', 'QA', 'REHEARS'] }
+              : { weights: [21, 12, 5, 2], tags: ['SCOPE', 'BUILD', 'QA', 'DRYRUN'] };
+            const [w0, w1, w2, w3] = prof.weights;
+            const o0 = -(w0 + bufferDays);
+            const o1 = -(w1 + bufferDays);
+            const o2 = -(w2 + bufferDays);
+            const o3 = -(w3 + bufferDays);
+            const d0 = addDays(launch, o0);
+            const d1 = addDays(launch, o1);
+            const d2 = addDays(launch, o2);
+            const d3 = addDays(launch, o3);
+            return [
+              { shortTag: prof.tags[0], icon: '🔒', title: 'Scope & Brief Lock', value: formatShortDate(d0), exact: formatExactDate(d0), note: `${formatSignedDays(o0)} · Freeze specs & owners` },
+              { shortTag: prof.tags[1], icon: '🛠️', title: 'Core Build / Assets', value: formatShortDate(d1), exact: formatExactDate(d1), note: `${formatSignedDays(o1)} · Complete primary deliverables` },
+              { shortTag: prof.tags[2], icon: '🧪', title: 'QA & Proof Check', value: formatShortDate(d2), exact: formatExactDate(d2), note: `${formatSignedDays(o2)} · Test flows & fix blockers` },
+              { shortTag: prof.tags[3], icon: '🎯', title: 'Final Dry-Run', value: formatShortDate(d3), exact: formatExactDate(d3), note: `Buffer ${formatSignedDays(bufferDays)} · Full rehearsal pre-launch` }
+            ];
+          }
+        },
+        {
+          id: 'renewal_adv',
+          tabLabel: '08 Renewals',
+          emoji: '🔁',
+          title: 'Renewal & Compliance Pacer',
+          desc: 'Turn the dial to your Renewal / Expiry Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Renew +30d',
+          profiles: RENEWAL_PROFILES,
+          defaultSub: 'standard_30',
+          getDefaultAnchor: () => addDaysISO(todayISO(), 30),
+          getTip: (sub) => (RENEWAL_PROFILES.find((p) => p.id === sub) || RENEWAL_PROFILES[0]).tip,
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const expiry = parseISODate(anchor);
+            const prof = RENEWAL_PROFILES.find((p) => p.id === sub) || RENEWAL_PROFILES[0];
+            const [w0, w1, w2] = prof.weights;
+            const o0 = -(w0 + bufferDays);
+            const o1 = -(w1 + bufferDays);
+            const o2 = -(w2 + bufferDays);
+            const d0 = addDays(expiry, o0);
+            const d1 = addDays(expiry, o1);
+            const d2 = addDays(expiry, o2);
+            const d3 = addDays(expiry, bufferDays);
+            return [
+              { shortTag: 'NOTICE', icon: '🔔', title: 'Early Renewal Notice', value: formatShortDate(d0), exact: formatExactDate(d0), note: `${formatSignedDays(o0)} · Flag renewal & confirm tier` },
+              { shortTag: 'REVIEW', icon: '💳', title: 'Quote & Payment Check', value: formatShortDate(d1), exact: formatExactDate(d1), note: `${formatSignedDays(o1)} · Verify budget & billing details` },
+              { shortTag: 'ACTION', icon: '⚡', title: 'Final Renewal Action', value: formatShortDate(d2), exact: formatExactDate(d2), note: `${formatSignedDays(o2)} · Complete payment or filing` },
+              { shortTag: 'ACTIVE', icon: '🛡️', title: 'Expiry / Active Check', value: formatShortDate(d3), exact: formatExactDate(d3), note: `Buffer ${formatSignedDays(bufferDays)} · Confirm receipt & coverage` }
+            ];
+          }
+        },
+        {
+          id: 'sprint_block_adv',
+          tabLabel: '09 Sprint Block',
+          emoji: '🎯',
+          title: 'Sprint / Deep-Work Pacer',
+          desc: 'Turn the dial to your Deep-Work Block Start Time',
+          inputType: 'time',
+          stepLabel: '15m',
+          resetText: 'Set 09:00 AM',
+          profiles: SPRINT_PROFILES,
+          defaultSub: 'block_50',
+          getDefaultAnchor: () => '09:00',
+          getTip: (sub) => (SPRINT_PROFILES.find((p) => p.id === sub) || SPRINT_PROFILES[0]).tip,
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const start = timeToMinutes(anchor) + bufferDays * 15;
+            const len = sub === 'block_90' ? 90 : 50;
+            const focusStart = start + 5;
+            const breakStart = start + len;
+            const logTime = breakStart + 10;
+            return [
+              { shortTag: 'SETUP', icon: '🎯', title: 'Setup & 1 Outcome', value: minutesToTime12(start), exact: minutesToHHMM(start), note: `Shift ${formatSignedDays(bufferDays)} (15m/step) · Set single target` },
+              { shortTag: 'FOCUS', icon: '⚡', title: 'Deep Focus Window', value: minutesToTime12(focusStart), exact: minutesToHHMM(focusStart), note: `+5m to +${len}m · Uninterrupted execution` },
+              { shortTag: 'BREAK', icon: '🧘', title: 'Reset Break', value: minutesToTime12(breakStart), exact: minutesToHHMM(breakStart), note: `+${len}m · Step away & reset eyes` },
+              { shortTag: 'DEBRIEF', icon: '📝', title: 'Debrief & Next Step', value: minutesToTime12(logTime), exact: minutesToHHMM(logTime), note: `+${len + 10}m · Log progress & next action` }
+            ];
+          }
+        },
+        {
+          id: 'invoice_followup_adv',
+          tabLabel: '10 Invoices',
+          emoji: '🧾',
+          title: 'Invoice & Collection Pacer',
+          desc: 'Turn the dial to your Invoice Issue Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Issued Today',
+          profiles: INVOICE_PROFILES,
+          defaultSub: 'net_15',
+          getDefaultAnchor: () => todayISO(),
+          getTip: (sub) => (INVOICE_PROFILES.find((p) => p.id === sub) || INVOICE_PROFILES[0]).tip,
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const issued = parseISODate(anchor);
+            const prof = INVOICE_PROFILES.find((p) => p.id === sub) || INVOICE_PROFILES[0];
+            const terms = sub === 'net_30' ? 30 : 15;
+            const remindDay = Math.max(3, Math.round(terms * 0.5));
+            const overdueDay = terms + 3;
+            const d0 = addDays(issued, bufferDays);
+            const d1 = addDays(issued, remindDay + bufferDays);
+            const d2 = addDays(issued, terms + bufferDays);
+            const d3 = addDays(issued, overdueDay + bufferDays);
+            return [
+              { shortTag: 'ISSUED', icon: '📤', title: 'Invoice Sent & Logged', value: formatShortDate(d0), exact: formatExactDate(d0), note: `Buffer ${formatSignedDays(bufferDays)} · Net ${terms} terms logged` },
+              { shortTag: 'REMIND', icon: '✉️', title: 'Friendly Reminder', value: formatShortDate(d1), exact: formatExactDate(d1), note: `Day +${remindDay} · Polite mid-term check-in` },
+              { shortTag: 'DUE', icon: '📅', title: 'Due-Date Check', value: formatShortDate(d2), exact: formatExactDate(d2), note: `Day +${terms} · Verify payment settlement` },
+              { shortTag: 'FOLLOWUP', icon: '🔔', title: 'Overdue Follow-Up', value: formatShortDate(d3), exact: formatExactDate(d3), note: `Day +${overdueDay} · Send structured follow-up` }
+            ];
+          }
+        }
+      ];
+
+      const DEGREES_PER_STEP = 15;
+
+      const MODES = [
+        {
+          id: 'supply_lead',
+          tabLabel: '01 Lead-Time',
+          emoji: '📦',
+          title: 'Supply & Lead-Time Pacer',
+          desc: 'Turn the dial to your Target Stock-Ready Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Ready +14d',
+          profiles: SUPPLY_PROFILES,
+          defaultSub: 'standard_14',
+          getDefaultAnchor: () => addDaysISO(todayISO(), 14),
+          getTip: (sub) => (SUPPLY_PROFILES.find((p) => p.id === sub) || SUPPLY_PROFILES[0]).tip,
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const ready = parseISODate(anchor);
+            const prof = SUPPLY_PROFILES.find((p) => p.id === sub) || SUPPLY_PROFILES[0];
+            const [w0, w1, w2] = prof.weights;
+            const o0 = -(w0 + bufferDays);
+            const o1 = -(w1 + bufferDays);
+            const o2 = -(w2 + bufferDays);
+            const d0 = addDays(ready, o0);
+            const d1 = addDays(ready, o1);
+            const d2 = addDays(ready, o2);
+            const d3 = addDays(ready, bufferDays);
+            return [
+              { shortTag: 'PO LOCK', icon: '📝', title: 'PO & Quote Lock', value: formatShortDate(d0), exact: formatExactDate(d0), note: `${formatSignedDays(o0)} · Approve specs & issue purchase order` },
+              { shortTag: 'DISPATCH', icon: '🚚', title: 'Supplier Dispatch', value: formatShortDate(d1), exact: formatExactDate(d1), note: `${formatSignedDays(o1)} · Confirm shipment & tracking` },
+              { shortTag: 'QC AUDIT', icon: '📥', title: 'Receive & QC Audit', value: formatShortDate(d2), exact: formatExactDate(d2), note: `${formatSignedDays(o2)} · Inspect count & log batch` },
+              { shortTag: 'READY', icon: '📦', title: 'Stock-Ready Target', value: formatShortDate(d3), exact: formatExactDate(d3), note: `Buffer ${formatSignedDays(bufferDays)} · Cleared for operations` }
+            ];
+          }
+        },
+        {
+          id: 'client_retainer',
+          tabLabel: '02 Retainer & SOW',
+          emoji: '🤝',
+          title: 'Client Retainer & Milestone Gate',
+          desc: 'Turn the dial to your Target Handover Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Deliver +14d',
+          profiles: RETAINER_PROFILES,
+          defaultSub: 'sprint_14',
+          getDefaultAnchor: () => addDaysISO(todayISO(), 14),
+          getTip: (sub) => (RETAINER_PROFILES.find((p) => p.id === sub) || RETAINER_PROFILES[0]).tip,
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const due = parseISODate(anchor);
+            const prof = RETAINER_PROFILES.find((p) => p.id === sub) || RETAINER_PROFILES[0];
+            const [w0, w1, w2] = prof.weights;
+            const o0 = -(w0 + bufferDays);
+            const o1 = -(w1 + bufferDays);
+            const o2 = -(w2 + bufferDays);
+            const d0 = addDays(due, o0);
+            const d1 = addDays(due, o1);
+            const d2 = addDays(due, o2);
+            const d3 = addDays(due, bufferDays);
+            return [
+              { shortTag: 'SOW GATE', icon: '📄', title: 'Scope & Deposit Gate', value: formatShortDate(d0), exact: formatExactDate(d0), note: `${formatSignedDays(o0)} · Lock deliverables & terms` },
+              { shortTag: 'ALPHA', icon: '🛠️', title: 'Alpha / Mid-Gate', value: formatShortDate(d1), exact: formatExactDate(d1), note: `${formatSignedDays(o1)} · Share progress & align early` },
+              { shortTag: 'QA CAP', icon: '🧪', title: 'Review & Revision Cap', value: formatShortDate(d2), exact: formatExactDate(d2), note: `${formatSignedDays(o2)} · Consolidate feedback & polish` },
+              { shortTag: 'HANDOVER', icon: '🚀', title: 'Final Handover', value: formatShortDate(d3), exact: formatExactDate(d3), note: `Buffer ${formatSignedDays(bufferDays)} · Deliver assets & invoice` }
+            ];
+          }
+        },
+        {
+          id: 'cash_runway',
+          tabLabel: '03 Cash & Payroll',
+          emoji: '💼',
+          title: 'Cash Runway & Payroll Window',
+          desc: 'Turn the dial to your Target Settlement / Payout Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Paydate +15d',
+          profiles: CASH_PROFILES,
+          defaultSub: 'cycle_15',
+          getDefaultAnchor: () => addDaysISO(todayISO(), 15),
+          getTip: (sub) => (CASH_PROFILES.find((p) => p.id === sub) || CASH_PROFILES[0]).tip,
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const pay = parseISODate(anchor);
+            const prof = CASH_PROFILES.find((p) => p.id === sub) || CASH_PROFILES[0];
+            const [w0, w1, w2] = prof.weights;
+            const o0 = -(w0 + bufferDays);
+            const o1 = -(w1 + bufferDays);
+            const o2 = -(w2 + bufferDays);
+            const d0 = addDays(pay, o0);
+            const d1 = addDays(pay, o1);
+            const d2 = addDays(pay, o2);
+            const d3 = addDays(pay, bufferDays);
+            return [
+              { shortTag: 'RESERVE', icon: '🏦', title: 'Reserve Allocation', value: formatShortDate(d0), exact: formatExactDate(d0), note: `${formatSignedDays(o0)} · Ring-fence baseline funds` },
+              { shortTag: 'INFLOW', icon: '📥', title: 'Receivables Push', value: formatShortDate(d1), exact: formatExactDate(d1), note: `${formatSignedDays(o1)} · Follow up pending collections` },
+              { shortTag: 'RECON', icon: '🧾', title: 'Ledger Reconciliation', value: formatShortDate(d2), exact: formatExactDate(d2), note: `${formatSignedDays(o2)} · Verify balances & deductions` },
+              { shortTag: 'PAYOUT', icon: '✅', title: 'Settlement / Payout', value: formatShortDate(d3), exact: formatExactDate(d3), note: `Buffer ${formatSignedDays(bufferDays)} · Release & archive record` }
+            ];
+          }
+        },
+        {
+          id: 'ops_release',
+          tabLabel: '04 Ops Rollout',
+          emoji: '⚙️',
+          title: 'Operations & Rollout Gate',
+          desc: 'Turn the dial to your Target Rollout / Go-Live Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Go-Live +21d',
+          profiles: ROLLOUT_PROFILES,
+          defaultSub: 'rollout_21',
+          getDefaultAnchor: () => addDaysISO(todayISO(), 21),
+          getTip: (sub) => (ROLLOUT_PROFILES.find((p) => p.id === sub) || ROLLOUT_PROFILES[0]).tip,
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const goLive = parseISODate(anchor);
+            const prof = ROLLOUT_PROFILES.find((p) => p.id === sub) || ROLLOUT_PROFILES[0];
+            const [w0, w1, w2] = prof.weights;
+            const o0 = -(w0 + bufferDays);
+            const o1 = -(w1 + bufferDays);
+            const o2 = -(w2 + bufferDays);
+            const d0 = addDays(goLive, o0);
+            const d1 = addDays(goLive, o1);
+            const d2 = addDays(goLive, o2);
+            const d3 = addDays(goLive, bufferDays);
+            return [
+              { shortTag: 'ALIGN', icon: '🧭', title: 'Alignment & SOP Prep', value: formatShortDate(d0), exact: formatExactDate(d0), note: `${formatSignedDays(o0)} · Confirm owners & fallback plan` },
+              { shortTag: 'BUILD', icon: '🛠️', title: 'Implementation / Setup', value: formatShortDate(d1), exact: formatExactDate(d1), note: `${formatSignedDays(o1)} · Execute core changes` },
+              { shortTag: 'DRYRUN', icon: '🧪', title: 'Dry-Run & Verification', value: formatShortDate(d2), exact: formatExactDate(d2), note: `${formatSignedDays(o2)} · Test edge cases & sign off` },
+              { shortTag: 'GOLIVE', icon: '⚡', title: 'Rollout / Go-Live', value: formatShortDate(d3), exact: formatExactDate(d3), note: `Buffer ${formatSignedDays(bufferDays)} · Activate & monitor` }
+            ];
+          }
+        },
+        {
+          id: 'dispatch_window',
+          tabLabel: '05 Dispatch Window',
+          emoji: '⏱️',
+          title: 'Same-Day Dispatch & Cutoff Pacer',
+          desc: 'Turn the dial to your Target Dispatch / Handoff Time',
+          inputType: 'time',
+          stepLabel: '15m',
+          resetText: 'Set 02:00 PM',
+          profiles: [
+            {
+              id: 'courier_60',
+              label: '60m Cutoff',
+              weights: [120, 75, 30, 0],
+              dialLabels: ['DISPATCH', 'LOCK', 'PACK', 'QC', 'STAGE', 'SEND'],
+              tip: 'Lock batch manifest and packaging ahead of courier pickup so cutoff windows stay clear.'
+            },
+            {
+              id: 'express_30',
+              label: '30m Express',
+              weights: [75, 45, 15, 0],
+              dialLabels: ['DISPATCH', 'FINAL', 'WRAP', 'CHECK', 'READY', 'GO'],
+              tip: 'Keep final checks short and focused when operating on tight express windows.'
+            }
+          ],
+          defaultSub: 'courier_60',
+          getDefaultAnchor: () => '14:00',
+          getTip: (sub) => sub === 'express_30'
+            ? 'Keep final checks short and focused when operating on tight express windows.'
+            : 'Lock batch manifest and packaging ahead of courier pickup so cutoff windows stay clear.',
+          computeMilestones: (anchor, sub, bufferDays) => {
+            const target = timeToMinutes(anchor) + bufferDays * 15;
+            const isExpress = sub === 'express_30';
+            const m0 = isExpress ? 75 : 120;
+            const m1 = isExpress ? 45 : 75;
+            const m2 = isExpress ? 15 : 30;
+            return [
+              { shortTag: 'MANIFEST', icon: '📋', title: 'Queue & Manifest Lock', value: minutesToTime12(target - m0), exact: minutesToHHMM(target - m0), note: `-${m0}m · Finalize order list & labels` },
+              { shortTag: 'PACK', icon: '📦', title: 'Pack & Stage Batch', value: minutesToTime12(target - m1), exact: minutesToHHMM(target - m1), note: `-${m1}m · Assemble & seal dispatch units` },
+              { shortTag: 'QC', icon: '🔎', title: 'Final Count & Handoff Prep', value: minutesToTime12(target - m2), exact: minutesToHHMM(target - m2), note: `-${m2}m · Verify count & staging bay` },
+              { shortTag: 'DISPATCH', icon: '🚚', title: 'Target Dispatch', value: minutesToTime12(target), exact: minutesToHHMM(target), note: `Shift ${formatSignedDays(bufferDays)} (15m/step) · Release dispatch` }
+            ];
+          }
+        }
+      ].concat(EXTRA_MODES);
+
+      const STORAGE_KEY = 'handlevault_advance_wheel_v3';
+
+      function buildDefaultState() {
+        const modeMap = {};
+        for (const mode of MODES) {
+          modeMap[mode.id] = {
+            anchor: mode.getDefaultAnchor(),
+            stepIndex: 0,
+            rotation: 0,
+            subOption: mode.defaultSub,
+            bufferDays: 0
+          };
+        }
+        return {
+          activeMode: 'supply_lead',
+          theme: 'navy_ops',
+          soundEnabled: true,
+          modes: modeMap
+        };
+      }
+
+      function loadState() {
+        const defaults = buildDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+
+          const state = {
+            activeMode: MODES.some((m) => m.id === parsed.activeMode) ? parsed.activeMode : defaults.activeMode,
+            theme: THEMES.some((t) => t.id === parsed.theme) ? parsed.theme : defaults.theme,
+            soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+            modes: {}
+          };
+
+          for (const mode of MODES) {
+            const saved = parsed.modes && parsed.modes[mode.id] ? parsed.modes[mode.id] : {};
+            const anchor = typeof saved.anchor === 'string' && saved.anchor.length > 0
+              ? saved.anchor
+              : mode.getDefaultAnchor();
+            const stepIndex = typeof saved.stepIndex === 'number' && Number.isFinite(saved.stepIndex)
+              ? saved.stepIndex
+              : 0;
+            const rotation = typeof saved.rotation === 'number' && Number.isFinite(saved.rotation)
+              ? saved.rotation
+              : stepIndex * DEGREES_PER_STEP;
+            const validSubs = mode.profiles.map((p) => p.id);
+            const subOption = validSubs.includes(saved.subOption) ? saved.subOption : mode.defaultSub;
+            const bufferDays = typeof saved.bufferDays === 'number' && Number.isFinite(saved.bufferDays)
+              ? Math.max(-7, Math.min(14, Math.round(saved.bufferDays)))
+              : 0;
+
+            state.modes[mode.id] = { anchor, stepIndex, rotation, subOption, bufferDays };
+          }
+          return state;
+        } catch (_err) {
+          return defaults;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (_err) {}
+      }
+
+      let appState = loadState();
+      let audioCtx = null;
+
+      function playDialTick(accented) {
+        if (!appState.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(accented ? 640 : 500, now);
+          osc.frequency.exponentialRampToValueAtTime(accented ? 250 : 200, now + 0.03);
+
+          const peak = accented ? 0.05 : 0.032;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } catch (_err) {}
+      }
+
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundText = document.getElementById('soundText');
+      const themeDotsEl = document.getElementById('themeDots');
+      const modeTabsEl = document.getElementById('modeTabs');
+      const modeTitleIcon = document.getElementById('modeTitleIcon');
+      const modeTitleText = document.getElementById('modeTitleText');
+      const modeDesc = document.getElementById('modeDesc');
+      const subOptionsBox = document.getElementById('subOptionsBox');
+      const bufferSlider = document.getElementById('bufferSlider');
+      const bufferBadge = document.getElementById('bufferBadge');
+      const wheelPointer = document.getElementById('wheelPointer');
+      const wheelDisc = document.getElementById('wheelDisc');
+      const wheelMarks = document.getElementById('wheelMarks');
+      const wheelInnerRing = document.getElementById('wheelInnerRing');
+      const innerRingMarks = document.getElementById('innerRingMarks');
+      const wheelHubBtn = document.getElementById('wheelHubBtn');
+      const hubEmoji = document.getElementById('hubEmoji');
+      const hubReadout = document.getElementById('hubReadout');
+      const hubExactDate = document.getElementById('hubExactDate');
+      const prevStepBtn = document.getElementById('prevStepBtn');
+      const prevStepLabel = document.getElementById('prevStepLabel');
+      const nextStepBtn = document.getElementById('nextStepBtn');
+      const nextStepLabel = document.getElementById('nextStepLabel');
+      const dateInput = document.getElementById('dateInput');
+      const timeInput = document.getElementById('timeInput');
+      const resetAnchorBtn = document.getElementById('resetAnchorBtn');
+      const anchorBadge = document.getElementById('anchorBadge');
+      const milestonesGrid = document.getElementById('milestonesGrid');
+      const briefText = document.getElementById('briefText');
+      const copyBriefBtn = document.getElementById('copyBriefBtn');
+      const tipEmoji = document.getElementById('tipEmoji');
+      const tipText = document.getElementById('tipText');
+
+      function getCurrentModeConfig() {
+        return MODES.find((m) => m.id === appState.activeMode) || MODES[0];
+      }
+
+      function getCurrentModeState() {
+        const mode = getCurrentModeConfig();
+        return appState.modes[mode.id];
+      }
+
+      function applyTheme(themeId) {
+        const valid = THEMES.some((t) => t.id === themeId) ? themeId : 'navy_ops';
+        appState.theme = valid;
+        document.body.setAttribute('data-theme', valid);
+        saveState();
+        renderThemeDots();
+      }
+
+      function renderThemeDots() {
+        themeDotsEl.innerHTML = '';
+        for (const theme of THEMES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-dot' + (appState.theme === theme.id ? ' active' : '');
+          btn.title = theme.name;
+          btn.setAttribute('aria-label', `${theme.name} theme`);
+          btn.style.backgroundColor = theme.fill;
+          btn.style.border = `2px solid ${theme.stroke}`;
+          btn.addEventListener('click', () => {
+            applyTheme(theme.id);
+            playDialTick(true);
+          });
+          themeDotsEl.appendChild(btn);
+        }
+      }
+
+      function renderSoundButton() {
+        soundToggleBtn.setAttribute('aria-pressed', String(appState.soundEnabled));
+        soundIcon.textContent = appState.soundEnabled ? '🔊' : '🔇';
+        soundText.textContent = appState.soundEnabled ? 'Soft Tick' : 'Muted';
+      }
+
+      function renderModeTabs() {
+        modeTabsEl.innerHTML = '';
+        for (const mode of MODES) {
+          const isActive = appState.activeMode === mode.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mode-tab' + (isActive ? ' active' : '');
+          btn.innerHTML = `<span aria-hidden="true">${mode.emoji}</span><span>${mode.tabLabel}</span>`;
+          btn.addEventListener('click', () => {
+            if (appState.activeMode !== mode.id) {
+              appState.activeMode = mode.id;
+              saveState();
+              playDialTick(true);
+              renderAll();
+            }
+          });
+          modeTabsEl.appendChild(btn);
+        }
+      }
+
+      function renderWheelFace(mode, activeProfile) {
+        const totalTicks = 24;
+        const labels = activeProfile ? activeProfile.dialLabels : ['GATE', 'CHECK', 'PREP', 'PLAN', 'AUDIT', 'CLOSE'];
+        let svgMarkup = '';
+
+        for (let i = 0; i < totalTicks; i++) {
+          const angleDeg = i * DEGREES_PER_STEP;
+          const isMajor = i % 4 === 0;
+          const rad = ((angleDeg - 90) * Math.PI) / 180;
+          const rOuter = 164;
+          const rInner = isMajor ? 147 : 154;
+
+          const x1 = (170 + rInner * Math.cos(rad)).toFixed(2);
+          const y1 = (170 + rInner * Math.sin(rad)).toFixed(2);
+          const x2 = (170 + rOuter * Math.cos(rad)).toFixed(2);
+          const y2 = (170 + rOuter * Math.sin(rad)).toFixed(2);
+
+          svgMarkup += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isMajor ? 'var(--tick-major)' : 'var(--tick-minor)'}" stroke-width="${isMajor ? '2.5' : '1.4'}" stroke-linecap="round" />`;
+
+          if (isMajor) {
+            const label = labels[i / 4] || '';
+            const rLabel = 128;
+            const lx = (170 + rLabel * Math.cos(rad)).toFixed(2);
+            const ly = (170 + rLabel * Math.sin(rad)).toFixed(2);
+            svgMarkup += `<text x="${lx}" y="${ly}" fill="var(--text-main)" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${angleDeg}, ${lx}, ${ly})" opacity="0.92">${label}</text>`;
+          }
+        }
+
+        wheelMarks.innerHTML = svgMarkup;
+      }
+
+      function renderInnerCheckpointRing(milestones, activeProfile) {
+        const ringTicks = 24;
+        const ringLabels = activeProfile ? activeProfile.dialLabels : ['GATE', 'CHECK', 'PREP', 'PLAN', 'AUDIT', 'CLOSE'];
+        let ringSvg = '';
+
+        for (let i = 0; i < ringTicks; i++) {
+          const deg = i * DEGREES_PER_STEP;
+          const isMajor = i % 4 === 0;
+          const rad = ((deg - 90) * Math.PI) / 180;
+          const rOuter = 114;
+          const rInner = isMajor ? 102 : 108;
+          const x1 = (120 + rInner * Math.cos(rad)).toFixed(2);
+          const y1 = (120 + rInner * Math.sin(rad)).toFixed(2);
+          const x2 = (120 + rOuter * Math.cos(rad)).toFixed(2);
+          const y2 = (120 + rOuter * Math.sin(rad)).toFixed(2);
+          ringSvg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isMajor ? 'var(--accent)' : 'var(--tick-minor)'}" stroke-width="${isMajor ? '2' : '1.1'}" stroke-linecap="round" opacity="${isMajor ? '0.85' : '0.65'}" />`;
+          if (isMajor) {
+            const lText = ringLabels[i / 4] || '';
+            const rTag = 92;
+            const lx = (120 + rTag * Math.cos(rad)).toFixed(2);
+            const ly = (120 + rTag * Math.sin(rad)).toFixed(2);
+            ringSvg += `<text x="${lx}" y="${ly}" fill="var(--text-muted)" font-size="6.2" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${deg}, ${lx}, ${ly})">${lText}</text>`;
+          }
+        }
+
+        const angles = [-62, -21, 21, 62];
+        milestones.slice(0, 4).forEach((m, idx) => {
+          const deg = angles[idx] || 0;
+          const rad = ((deg - 90) * Math.PI) / 180;
+          const rText = 69;
+          const tx = (120 + rText * Math.cos(rad)).toFixed(2);
+          const ty = (120 + rText * Math.sin(rad)).toFixed(2);
+          ringSvg += `
+            <g transform="translate(${tx}, ${ty})">
+              <text x="0" y="-4.5" fill="var(--text-muted)" font-size="6.4" font-weight="800" text-anchor="middle" dominant-baseline="middle">${m.shortTag || ''}</text>
+              <text x="0" y="5.5" fill="var(--accent)" font-size="7.8" font-weight="800" text-anchor="middle" dominant-baseline="middle">${m.value}</text>
+            </g>
+          `;
+        });
+
+        innerRingMarks.innerHTML = ringSvg;
+      }
+
+      function pulsePointer() {
+        wheelPointer.classList.remove('nudge');
+        void wheelPointer.offsetWidth;
+        wheelPointer.classList.add('nudge');
+        setTimeout(() => wheelPointer.classList.remove('nudge'), 140);
+      }
+
+      function bounceHub() {
+        wheelHubBtn.classList.remove('bouncing');
+        void wheelHubBtn.offsetWidth;
+        wheelHubBtn.classList.add('bouncing');
+        setTimeout(() => wheelHubBtn.classList.remove('bouncing'), 370);
+      }
+
+      function formatAnchorShort(mode, anchor) {
+        if (mode.inputType === 'time') {
+          return minutesToTime12(timeToMinutes(anchor));
+        }
+        return formatShortDate(parseISODate(anchor));
+      }
+
+      function formatAnchorExact(mode, anchor) {
+        if (mode.inputType === 'time') {
+          return `24h: ${anchor}`;
+        }
+        return toISODate(parseISODate(anchor));
+      }
+
+      function buildBriefString(mode, mState, milestones) {
+        const prof = mode.profiles.find((p) => p.id === mState.subOption) || mode.profiles[0];
+        const lines = [
+          `[${mode.title} · ${prof ? prof.label : mState.subOption}]`,
+          `Anchor: ${mState.anchor} | Buffer: ${formatSignedDays(mState.bufferDays)}`,
+          ...milestones.map((m) => `- ${m.title}: ${m.value} (${m.exact})`)
+        ];
+        return lines.join('\n');
+      }
+
+      function renderActiveWheelAndMilestones() {
+        const mode = getCurrentModeConfig();
+        const mState = getCurrentModeState();
+        const activeProfile = mode.profiles.find((p) => p.id === mState.subOption) || mode.profiles[0];
+
+        modeTitleIcon.textContent = mode.emoji;
+        modeTitleText.textContent = mode.title;
+        modeDesc.textContent = mode.desc;
+
+        subOptionsBox.style.display = 'inline-flex';
+        subOptionsBox.innerHTML = '';
+        for (const prof of mode.profiles) {
+          const optBtn = document.createElement('button');
+          optBtn.type = 'button';
+          optBtn.className = 'sub-opt-btn' + (mState.subOption === prof.id ? ' active' : '');
+          optBtn.textContent = prof.label;
+          optBtn.addEventListener('click', () => {
+            mState.subOption = prof.id;
+            saveState();
+            playDialTick(true);
+            renderActiveWheelAndMilestones();
+          });
+          subOptionsBox.appendChild(optBtn);
+        }
+
+        bufferSlider.value = String(mState.bufferDays);
+        bufferBadge.textContent = `${formatSignedDays(mState.bufferDays)} buffer`;
+
+        renderWheelFace(mode, activeProfile);
+        wheelDisc.style.transform = `rotate(${mState.rotation}deg)`;
+
+        hubEmoji.textContent = mode.emoji;
+        const shortAnchor = formatAnchorShort(mode, mState.anchor);
+        const exactAnchor = formatAnchorExact(mode, mState.anchor);
+        hubReadout.textContent = shortAnchor;
+        hubExactDate.textContent = exactAnchor;
+        anchorBadge.textContent = `Anchor: ${shortAnchor} · ${exactAnchor} (${formatSignedDays(mState.bufferDays)})`;
+
+        prevStepLabel.textContent = `-${mode.stepLabel}`;
+        nextStepLabel.textContent = `+${mode.stepLabel}`;
+        resetAnchorBtn.textContent = mode.resetText;
+
+        if (mode.inputType === 'time') {
+          dateInput.style.display = 'none';
+          timeInput.style.display = 'inline-block';
+          timeInput.value = mState.anchor;
+        } else {
+          timeInput.style.display = 'none';
+          dateInput.style.display = 'inline-block';
+          dateInput.value = mState.anchor;
+        }
+
+        const milestones = mode.computeMilestones(mState.anchor, mState.subOption, mState.bufferDays);
+        renderInnerCheckpointRing(milestones, activeProfile);
+
+        milestonesGrid.innerHTML = '';
+        for (const item of milestones) {
+          const card = document.createElement('div');
+          card.className = 'surface-card milestone-card';
+          card.innerHTML = `
+            <div class="milestone-top">
+              <span aria-hidden="true">${item.icon}</span>
+              <span>${item.title}</span>
+            </div>
+            <div class="milestone-value">${item.value}</div>
+            ${item.exact ? `<div class="milestone-exact">${item.exact}</div>` : ''}
+            <p class="milestone-note">${item.note}</p>
+          `;
+          milestonesGrid.appendChild(card);
+        }
+
+        briefText.textContent = buildBriefString(mode, mState, milestones);
+        tipEmoji.textContent = mode.emoji;
+        tipText.textContent = mode.getTip(mState.subOption);
+      }
+
+      function renderAll() {
+        applyTheme(appState.theme);
+        renderSoundButton();
+        renderModeTabs();
+        renderActiveWheelAndMilestones();
+      }
+
+      function applyStepDelta(deltaSteps, accented) {
+        if (!deltaSteps) return;
+        const mode = getCurrentModeConfig();
+        const mState = getCurrentModeState();
+
+        mState.stepIndex += deltaSteps;
+        if (mode.inputType === 'time') {
+          mState.anchor = minutesToHHMM(timeToMinutes(mState.anchor) + deltaSteps * 15);
+        } else {
+          mState.anchor = addDaysISO(mState.anchor, deltaSteps);
+        }
+
+        saveState();
+        playDialTick(Boolean(accented));
+        pulsePointer();
+        renderActiveWheelAndMilestones();
+      }
+
+      let dragState = {
+        active: false,
+        pointerId: null,
+        lastAngle: 0,
+        remainderDeg: 0
+      };
+
+      function getPointerAngleDeg(clientX, clientY) {
+        const rect = wheelDisc.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+      }
+
+      function startWheelDrag(e) {
+        if (dragState.active) return;
+        dragState.active = true;
+        dragState.pointerId = e.pointerId;
+        dragState.lastAngle = getPointerAngleDeg(e.clientX, e.clientY);
+        dragState.remainderDeg = 0;
+
+        wheelDisc.classList.remove('snapping');
+        try {
+          wheelDisc.setPointerCapture(e.pointerId);
+        } catch (_err) {}
+      }
+
+      function moveWheelDrag(e) {
+        if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+
+        const currentAngle = getPointerAngleDeg(e.clientX, e.clientY);
+        let deltaDeg = currentAngle - dragState.lastAngle;
+
+        if (deltaDeg > 180) deltaDeg -= 360;
+        if (deltaDeg < -180) deltaDeg += 360;
+
+        dragState.lastAngle = currentAngle;
+
+        const mState = getCurrentModeState();
+        mState.rotation += deltaDeg;
+        wheelDisc.style.transform = `rotate(${mState.rotation}deg)`;
+
+        dragState.remainderDeg += deltaDeg;
+        if (Math.abs(dragState.remainderDeg) >= DEGREES_PER_STEP) {
+          const steps = Math.trunc(dragState.remainderDeg / DEGREES_PER_STEP);
+          dragState.remainderDeg -= steps * DEGREES_PER_STEP;
+          applyStepDelta(steps, false);
+        }
+      }
+
+      function finishWheelDrag(e) {
+        if (!dragState.active) return;
+        if (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+
+        const releasedId = dragState.pointerId;
+        dragState.active = false;
+        dragState.pointerId = null;
+        dragState.remainderDeg = 0;
+
+        try {
+          if (releasedId !== undefined && releasedId !== null) {
+            wheelDisc.releasePointerCapture(releasedId);
+          }
+        } catch (_err) {}
+
+        const mState = getCurrentModeState();
+        mState.rotation = mState.stepIndex * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        wheelDisc.style.transform = `rotate(${mState.rotation}deg)`;
+        saveState();
+      }
+
+      let innerDragState = {
+        active: false,
+        pointerId: null,
+        lastAngle: 0,
+        remainderDeg: 0,
+        rotation: 0
+      };
+
+      function getInnerPointerAngleDeg(clientX, clientY) {
+        const rect = wheelInnerRing.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+      }
+
+      wheelInnerRing.style.cursor = 'grab';
+      wheelInnerRing.style.touchAction = 'none';
+      wheelInnerRing.style.pointerEvents = 'auto';
+
+      wheelInnerRing.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (innerDragState.active) return;
+        innerDragState.active = true;
+        innerDragState.pointerId = e.pointerId;
+        innerDragState.lastAngle = getInnerPointerAngleDeg(e.clientX, e.clientY);
+        innerDragState.remainderDeg = 0;
+        try { wheelInnerRing.setPointerCapture(e.pointerId); } catch (_err) {}
+      });
+
+      wheelInnerRing.addEventListener('pointermove', (e) => {
+        if (!innerDragState.active || e.pointerId !== innerDragState.pointerId) return;
+        const currentAngle = getInnerPointerAngleDeg(e.clientX, e.clientY);
+        let deltaDeg = currentAngle - innerDragState.lastAngle;
+        if (deltaDeg > 180) deltaDeg -= 360;
+        if (deltaDeg < -180) deltaDeg += 360;
+        innerDragState.lastAngle = currentAngle;
+        innerDragState.rotation += deltaDeg;
+        wheelInnerRing.style.transform = `translate(-50%, -50%) rotate(${innerDragState.rotation}deg)`;
+
+        innerDragState.remainderDeg += deltaDeg;
+        if (Math.abs(innerDragState.remainderDeg) >= DEGREES_PER_STEP) {
+          const steps = Math.trunc(innerDragState.remainderDeg / DEGREES_PER_STEP);
+          innerDragState.remainderDeg -= steps * DEGREES_PER_STEP;
+          const mState = getCurrentModeState();
+          mState.bufferDays = Math.max(-7, Math.min(14, mState.bufferDays + steps));
+          saveState();
+          playDialTick(false);
+          pulsePointer();
+          renderActiveWheelAndMilestones();
+        }
+      });
+
+      function finishInnerDrag(e) {
+        if (!innerDragState.active) return;
+        if (e && e.pointerId !== undefined && e.pointerId !== innerDragState.pointerId) return;
+        const releasedId = innerDragState.pointerId;
+        innerDragState.active = false;
+        innerDragState.pointerId = null;
+        innerDragState.remainderDeg = 0;
+        try { if (releasedId !== undefined && releasedId !== null) wheelInnerRing.releasePointerCapture(releasedId); } catch (_err) {}
+        innerDragState.rotation = Math.round(innerDragState.rotation / DEGREES_PER_STEP) * DEGREES_PER_STEP;
+        wheelInnerRing.style.transform = `translate(-50%, -50%) rotate(${innerDragState.rotation}deg)`;
+      }
+
+      wheelInnerRing.addEventListener('pointerup', finishInnerDrag);
+      wheelInnerRing.addEventListener('pointercancel', finishInnerDrag);
+      window.addEventListener('pointerup', finishInnerDrag);
+
+      wheelDisc.addEventListener('pointerdown', startWheelDrag);
+      wheelDisc.addEventListener('pointermove', moveWheelDrag);
+      wheelDisc.addEventListener('pointerup', finishWheelDrag);
+      wheelDisc.addEventListener('pointercancel', finishWheelDrag);
+      window.addEventListener('pointerup', finishWheelDrag);
+
+      wheelDisc.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const mState = getCurrentModeState();
+          mState.rotation = (mState.stepIndex + 1) * DEGREES_PER_STEP;
+          wheelDisc.classList.add('snapping');
+          applyStepDelta(1, false);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const mState = getCurrentModeState();
+          mState.rotation = (mState.stepIndex - 1) * DEGREES_PER_STEP;
+          wheelDisc.classList.add('snapping');
+          applyStepDelta(-1, false);
+        }
+      });
+
+      soundToggleBtn.addEventListener('click', () => {
+        appState.soundEnabled = !appState.soundEnabled;
+        saveState();
+        renderSoundButton();
+        if (appState.soundEnabled) {
+          playDialTick(true);
+        }
+      });
+
+      wheelHubBtn.addEventListener('click', () => {
+        const mState = getCurrentModeState();
+        mState.rotation = (mState.stepIndex + 1) * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        bounceHub();
+        applyStepDelta(1, true);
+      });
+
+      prevStepBtn.addEventListener('click', () => {
+        const mState = getCurrentModeState();
+        mState.rotation = (mState.stepIndex - 1) * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        applyStepDelta(-1, false);
+      });
+
+      nextStepBtn.addEventListener('click', () => {
+        const mState = getCurrentModeState();
+        mState.rotation = (mState.stepIndex + 1) * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        applyStepDelta(1, false);
+      });
+
+      bufferSlider.addEventListener('input', (e) => {
+        const mState = getCurrentModeState();
+        mState.bufferDays = Number(e.target.value) || 0;
+        saveState();
+        playDialTick(false);
+        renderActiveWheelAndMilestones();
+      });
+
+      dateInput.addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        const mState = getCurrentModeState();
+        const prevDate = parseISODate(mState.anchor);
+        const nextDate = parseISODate(e.target.value);
+        const diffDays = Math.round((nextDate - prevDate) / 86400000);
+
+        mState.anchor = e.target.value;
+        mState.stepIndex += diffDays;
+        mState.rotation = mState.stepIndex * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        saveState();
+        playDialTick(true);
+        pulsePointer();
+        renderActiveWheelAndMilestones();
+      });
+
+      timeInput.addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        const mState = getCurrentModeState();
+        const prevMins = timeToMinutes(mState.anchor);
+        const nextMins = timeToMinutes(e.target.value);
+        const diffSteps = Math.round((nextMins - prevMins) / 15);
+
+        mState.anchor = e.target.value;
+        mState.stepIndex += diffSteps;
+        mState.rotation = mState.stepIndex * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        saveState();
+        playDialTick(true);
+        pulsePointer();
+        renderActiveWheelAndMilestones();
+      });
+
+      resetAnchorBtn.addEventListener('click', () => {
+        const mode = getCurrentModeConfig();
+        const mState = getCurrentModeState();
+
+        mState.anchor = mode.getDefaultAnchor();
+        mState.stepIndex = 0;
+        mState.rotation = 0;
+        mState.bufferDays = 0;
+        wheelDisc.classList.add('snapping');
+        saveState();
+        playDialTick(true);
+        pulsePointer();
+        bounceHub();
+        renderActiveWheelAndMilestones();
+      });
+
+      copyBriefBtn.addEventListener('click', () => {
+        const text = briefText.textContent || '';
+        const finishFeedback = () => {
+          const orig = copyBriefBtn.textContent;
+          copyBriefBtn.textContent = 'Copied!';
+          playDialTick(true);
+          setTimeout(() => {
+            copyBriefBtn.textContent = orig;
+          }, 1400);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(finishFeedback).catch(() => {
+            finishFeedback();
+          });
+        } else {
+          finishFeedback();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
