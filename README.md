@@ -1,5 +1,7 @@
 # HandleVault · Advance Wheel (10)
 
+![HandleVault · Advance Wheel](./assets/advance-wheel-banner.svg)
+
 > Next-level double-wheel pacing and workflow system from **HandleVault** — built for deeper lead times, buffer windows, and structured operational checkpoints.
 
 ---
